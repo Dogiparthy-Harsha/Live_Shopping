@@ -13,205 +13,58 @@ body,
   height: 100%;
   overflow: hidden;
   background: #000;
-}
-
-/* Fullscreen webcam background */
-.webcam-background {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 1;
-}
-
-/* Webcam overlay styling */
-.webcam-container {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  width: 240px;
-  height: 180px;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  z-index: 100;
-}
-
-.webcam-container::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%);
-  pointer-events: none;
-  z-index: 10;
-}
-
-.webcam-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
-}
-
-.webcam-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  transform: scaleX(-1);
-  pointer-events: none;
-}
-
-.webcam-label {
-  position: absolute;
-  top: 8px;
-  left: 12px;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.8);
-  background: rgba(0, 0, 0, 0.4);
-  padding: 4px 8px;
-  border-radius: 4px;
-  z-index: 20;
 }
 
-.tracking-indicator {
-  position: absolute;
-  bottom: 8px;
-  left: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
-  z-index: 20;
+/* Hide scrollbar for layout cleanlyness */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
+/* Custom Animations used for A2UI elements */
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in-left {
+  animation: fadeInLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in-right {
+  animation: fadeInRight 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Legacy webcam overlays and tracking dot animations from src/App.jsx */
 .tracking-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #ef4444;
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  transition: all 0.3s ease;
 }
 
 .tracking-dot.active {
   background: #22c55e;
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.5;
-  }
-}
-
-/* Loading overlay */
-.loading-overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: rgba(15, 15, 26, 0.95);
-  z-index: 200;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-}
-
-.loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #8b5cf6;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.loading-text {
-  margin-top: 16px;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-/* Title overlay */
-.title-overlay {
-  position: fixed;
-  top: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  z-index: 50;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-}
-
-.title-text {
-  font-size: 28px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #0ea5e9 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
-}
-
-.title-subtitle {
-  margin-top: 8px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
-  letter-spacing: 0.05em;
-}
-
-/* Instructions */
-.instructions {
-  position: fixed;
-  bottom: 30px;
-  left: 30px;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  z-index: 50;
-}
-
-.instruction-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.instruction-icon {
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(139, 92, 246, 0.2);
-  border-radius: 6px;
-  font-size: 14px;
 }

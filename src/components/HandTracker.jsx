@@ -334,21 +334,38 @@ export default function HandTracker({
             animationFrameId = requestAnimationFrame(processFrame);
         };
 
-        navigator.mediaDevices.getUserMedia({
-            video: { width: 1280, height: 720, facingMode: 'user' }
-        }).then((stream) => {
-            video.srcObject = stream;
-            video.onloadedmetadata = () => {
-                video.play();
-                processFrame();
+        // If an external video ref is provided, the stream is managed externally (by App.jsx).
+        // Just wait for it to be ready, then start processing frames.
+        if (externalVideoRef) {
+            const waitForVideo = () => {
+                if (video.readyState >= 2) {
+                    processFrame();
+                } else {
+                    video.addEventListener('loadeddata', () => processFrame(), { once: true });
+                }
             };
-        }).catch((err) => {
-            console.error('Webcam error:', err);
-        });
+            waitForVideo();
+        } else {
+            // No external ref — manage our own camera
+            navigator.mediaDevices.getUserMedia({
+                video: { width: 1280, height: 720, facingMode: 'user' }
+            }).then((stream) => {
+                video.srcObject = stream;
+                video.onloadedmetadata = () => {
+                    video.play();
+                    processFrame();
+                };
+            }).catch((err) => {
+                console.error('Webcam error:', err);
+            });
+        }
 
         return () => {
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            if (video.srcObject) video.srcObject.getTracks().forEach(track => track.stop());
+            // Only stop tracks if we own the stream
+            if (!externalVideoRef && video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
             if (handsRef.current) {
                 handsRef.current.close();
                 handsRef.current = null;
@@ -359,7 +376,7 @@ export default function HandTracker({
 
     return (
         <>
-            <video ref={videoRef} style={{ display: 'none' }} autoPlay playsInline muted />
+            {!externalVideoRef && <video ref={videoRef} style={{ display: 'none' }} autoPlay playsInline muted />}
             <div className="webcam-container">
                 <div className="webcam-label">Hand Tracking</div>
                 <canvas ref={canvasRef} className="webcam-canvas" width={320} height={240} />
